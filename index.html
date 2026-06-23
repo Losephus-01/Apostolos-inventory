@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Premium Inventory Management Dashboard for Apostolos Barbing Salon & College.">
+    <title>Apostolos | Inventory Dashboard</title>
+    <!-- Google Fonts: Cormorant Garamond (headings), Instrument Sans (body), Manrope (numbers) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/3b87da2304.js" crossorigin="anonymous"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Firebase SDK (Compat Version for Vanilla JS) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=1.3">
+</head>
+<body>
+    <!-- Password Lock Overlay -->
+    <div class="login-overlay" id="login-overlay">
+        <div class="login-box glass-card">
+
+            <h2 style="font-family: var(--font-heading); color: var(--text-offwhite); font-size: 2rem; margin-bottom: 0.5rem; letter-spacing: 2px; text-align: center;">APOSTOLOS</h2>
+            <span style="font-family: var(--font-body); color: var(--accent-terracotta); font-size: 0.8rem; letter-spacing: 3px; font-weight: 600; display: block; margin-bottom: 2rem; text-align: center;">BARBING SALON & COLLEGE</span>
+            
+            <form id="form-login">
+                <div class="form-group" style="margin-bottom: 1.5rem; text-align: left;">
+                    <label for="login-password" style="font-family: var(--font-body); font-weight: 500; font-size: 0.9rem; margin-bottom: 0.5rem; display: block; color: var(--text-muted);">Enter Security Password</label>
+                    <input type="password" id="login-password" class="input-dark" style="text-align: center; font-size: 1.2rem; letter-spacing: 4px;" placeholder="••••••••" required>
+                </div>
+                <div id="login-error" class="text-danger" style="margin-bottom: 1.5rem; font-size: 0.9rem; font-weight: 500; display: none; text-align: center;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Incorrect password. Please try again.
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.85rem; font-weight: 600;">
+                    Access Dashboard <i class="fa-solid fa-arrow-right-to-bracket" style="margin-left: 8px;"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+
+                <div class="brand-text">
+                    <h1>APOSTOLOS</h1>
+                    <span>BARBING SALON & COLLEGE</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-view="inventory">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Inventory</span>
+                </a>
+                <a href="#" class="nav-item" data-view="sales">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Sales Log</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="user-info">
+                        <h3>Joseph</h3>
+                        <p>Manager</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h2>Inventory Dashboard</h2>
+                    <p id="current-date">Tuesday, June 23, 2026</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btn-quick-sale">
+                        <i class="fa-solid fa-cash-register"></i>
+                        <span>Log Sale</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <div class="content-body">
+                <!-- Section: Dashboard View -->
+                <div id="view-dashboard" class="content-section active">
+                    <!-- Metrics Row -->
+                    <div class="metrics-grid">
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <span>Total Revenue</span>
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="metric-value font-numbers" id="metric-revenue">₦0.00</div>
+                            <div class="metric-footer text-success">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                                <span>+12.5% this week</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <span>Total Sales</span>
+                                <i class="fa-solid fa-basket-shopping"></i>
+                            </div>
+                            <div class="metric-value font-numbers" id="metric-sales">0</div>
+                            <div class="metric-footer text-success">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                                <span>+8.2% this week</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card glass-card warning" id="low-stock-card">
+                            <div class="metric-header">
+                                <span>Low Stock Items</span>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div class="metric-value font-numbers" id="metric-low-stock">0</div>
+                            <div class="metric-footer" id="metric-low-stock-status">
+                                <span>All items in healthy levels</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Revenue Trend Chart -->
+                        <div class="grid-card glass-card col-span-4">
+                            <div class="card-header">
+                                <h3>Financial Revenue Trend</h3>
+                                <div class="card-actions">
+                                    <span class="badge badge-accent">Weekly</span>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Low Stock Widget -->
+                        <div class="grid-card glass-card col-span-2">
+                            <div class="card-header">
+                                <h3>Low Stock Alerts</h3>
+                                <i class="fa-solid fa-bell text-accent"></i>
+                            </div>
+                            <div class="alert-list-container" id="low-stock-alerts">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <p>No low stock warnings</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top Selling Bar Chart -->
+                        <div class="grid-card glass-card col-span-4">
+                            <div class="card-header">
+                                <h3>Inventory Velocity (Top Selling Products)</h3>
+                                <span class="text-secondary font-sm">Units sold this month</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="velocityChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Category Stock Donut Chart -->
+                        <div class="grid-card glass-card col-span-2">
+                            <div class="card-header">
+                                <h3>Stock by Category</h3>
+                                <i class="fa-solid fa-chart-pie text-accent"></i>
+                            </div>
+                            <div class="chart-container" style="max-height: 250px;">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Performance Row (Flexbox container for side-by-side cards) -->
+                        <div class="performance-row col-span-6">
+                            <!-- Top Performing Products Card -->
+                            <div class="grid-card glass-card">
+                                <div class="card-header">
+                                    <h3>Top Performing Products</h3>
+                                    <i class="fa-solid fa-crown text-success"></i>
+                                </div>
+                                <div class="performance-list" id="top-performing-list">
+                                    <!-- JS Populated -->
+                                </div>
+                            </div>
+
+                            <!-- Worst Performing Products Card -->
+                            <div class="grid-card glass-card">
+                                <div class="card-header">
+                                    <h3>Underperforming Products</h3>
+                                    <i class="fa-solid fa-circle-down text-danger"></i>
+                                </div>
+                                <div class="performance-list" id="worst-performing-list">
+                                    <!-- JS Populated -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Inventory View -->
+                <div id="view-inventory" class="content-section">
+                    <div class="section-header">
+                        <div class="search-bar">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="inventory-search" placeholder="Search inventory by name, category...">
+                        </div>
+                        <div class="filter-actions" style="display: flex; gap: 1rem;">
+                            <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                            <button class="btn btn-secondary" id="btn-import-csv">
+                                <i class="fa-solid fa-file-import"></i>
+                                <span>Import CSV</span>
+                            </button>
+                            <button class="btn btn-primary" id="btn-add-item">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Product</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container glass-card">
+                        <table class="data-table" id="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Stock Level</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section: Sales Log View -->
+                <div id="view-sales" class="content-section">
+                    <div class="table-container glass-card">
+                        <table class="data-table" id="sales-table">
+                            <thead>
+                                <tr>
+                                    <th>Date/Time</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Total Value</th>
+                                    <th>Payment</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section: Settings View -->
+                <div id="view-settings" class="content-section">
+                    <div class="settings-layout">
+                        <!-- Settings Sub-Navigation -->
+                        <aside class="settings-subnav">
+                            <h3>Settings</h3>
+                            <div class="subnav-list">
+                                <a href="#" class="subnav-item active" data-settings-tab="shop-profile">
+                                    <i class="fa-solid fa-store"></i>
+                                    <span>Shop Profile</span>
+                                </a>
+                                <a href="#" class="subnav-item" data-settings-tab="inventory-rules">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>Inventory Rules</span>
+                                </a>
+                                <a href="#" class="subnav-item" data-settings-tab="alerts-theme">
+                                    <i class="fa-solid fa-bell"></i>
+                                    <span>Alerts & Theme</span>
+                                </a>
+
+                                <a href="#" class="subnav-item" data-settings-tab="data-security">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>Data & Security</span>
+                                </a>
+                            </div>
+                        </aside>
+
+                        <!-- Settings Content Panels -->
+                        <div class="settings-panel-container glass-card">
+                            <!-- Tab: Shop Profile -->
+                            <div class="settings-tab-content active" id="tab-shop-profile">
+                                <div class="settings-panel-header">
+                                    <h3>Business Identity</h3>
+                                </div>
+                                <form id="form-settings-profile">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="settings-shop-name">Shop Name</label>
+                                            <input type="text" id="settings-shop-name" class="input-dark" value="Apostolos Barbing Salon & College" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="settings-support-email">Support Email</label>
+                                            <input type="email" id="settings-support-email" class="input-dark" value="admin@apostolos.io" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="settings-contact-phone">Contact Phone</label>
+                                        <input type="text" id="settings-contact-phone" class="input-dark" value="+234 800 APOSTOLOS" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="settings-address">Physical Address</label>
+                                        <input type="text" id="settings-address" class="input-dark" value="15 Victoria Island, Lagos, Nigeria" required>
+                                    </div>
+                                    
+                                    <div class="settings-panel-footer">
+                                        <span class="build-ver">BUILD V2.5.1 (PWA & DARK MODE)</span>
+                                        <button type="submit" class="btn btn-primary">Apply Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Tab: Inventory Rules -->
+                            <div class="settings-tab-content" id="tab-inventory-rules">
+                                <div class="settings-panel-header">
+                                    <h3>Inventory Rules</h3>
+                                </div>
+                                <form id="form-settings-rules">
+                                    <div class="form-group">
+                                        <label for="settings-def-threshold">Default Low Stock Alert Threshold</label>
+                                        <input type="number" id="settings-def-threshold" class="input-dark" value="5">
+                                    </div>
+                                    <div class="settings-panel-footer">
+                                        <span class="build-ver">BUILD V2.5.1 (PWA & DARK MODE)</span>
+                                        <button type="submit" class="btn btn-primary">Apply Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Tab: Alerts & Theme -->
+                            <div class="settings-tab-content" id="tab-alerts-theme">
+                                <div class="settings-panel-header">
+                                    <h3>Alerts & Theme Settings</h3>
+                                </div>
+                                <form id="form-settings-alerts">
+                                    <div class="form-group">
+                                        <label for="settings-theme">Active UI Theme</label>
+                                        <select id="settings-theme" class="input-dark">
+                                            <option value="tobacco">Tobacco & Terracotta (Active)</option>
+                                            <option value="dark">Pure Dark Mode (Simulated)</option>
+                                        </select>
+                                    </div>
+                                    <div class="settings-panel-footer">
+                                        <span class="build-ver">BUILD V2.5.1 (PWA & DARK MODE)</span>
+                                        <button type="submit" class="btn btn-primary">Apply Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Tab: Data & Security -->
+                            <div class="settings-tab-content" id="tab-data-security">
+                                <div class="settings-panel-header">
+                                    <h3>Data & Security Management</h3>
+                                </div>
+                                <div class="settings-actions-group" style="display: flex; flex-direction: column; gap: 1.5rem; flex-grow: 1;">
+                                    <p class="text-secondary">Perform system backup or reset database to default values.</p>
+                                    <div class="form-row" style="margin-top: auto; margin-bottom: 2rem;">
+                                        <button type="button" class="btn btn-secondary" id="btn-backup-db" style="width: 100%;">
+                                            <i class="fa-solid fa-download"></i> Backup Database (JSON)
+                                        </button>
+                                        <button type="button" class="btn btn-danger" id="btn-reset-db" style="width: 100%;">
+                                            <i class="fa-solid fa-trash-arrow-up"></i> Reset Database
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Log Sale (POS Modal) -->
+    <div class="modal-overlay" id="modal-sale">
+        <div class="modal-box glass-card">
+            <div class="modal-header">
+                <h3>Record Sale Transaction</h3>
+                <button class="btn-close" id="btn-close-sale"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-log-sale">
+                <div class="form-group" style="position: relative;">
+                    <label for="sale-product-search">Select Product (Search)</label>
+                    <div style="position: relative;">
+                        <input type="text" id="sale-product-search" placeholder="Type product name or category..." autocomplete="off" required>
+                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
+                    </div>
+                    <input type="hidden" id="sale-product-select" required>
+                    <div class="search-results-dropdown glass-card" id="sale-product-results" style="display: none;"></div>
+                </div>
+                <div class="form-group">
+                    <label for="sale-qty">Quantity</label>
+                    <input type="number" id="sale-qty" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="sale-payment-method">Payment Method</label>
+                    <select id="sale-payment-method" required>
+                        <option value="Cash">Cash</option>
+                        <option value="POS Terminal">POS Terminal (Card)</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Unit Price</label>
+                        <div class="static-input font-numbers" id="sale-unit-price">₦0.00</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Price</label>
+                        <div class="static-input font-numbers highlight" id="sale-total-price">₦0.00</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-sale">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Log Transaction & Print</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit Product -->
+    <div class="modal-overlay" id="modal-product">
+        <div class="modal-box glass-card">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Add New Product</h3>
+                <button class="btn-close" id="btn-close-product"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-product">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label for="product-name">Product Name</label>
+                    <input type="text" id="product-name" placeholder="e.g. Premium Beard Balm" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-category">Category</label>
+                    <select id="product-category" required>
+                        <option value="Retail">Retail Product</option>
+                        <option value="Consumable">Consumable (Salon Use)</option>
+                        <option value="Tool">Tool / Equipment</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-stock">Initial Stock Level</label>
+                        <input type="number" id="product-stock" min="0" value="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-threshold">Low Stock Warning Limit</label>
+                        <input type="number" id="product-threshold" min="0" value="5" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="product-price">Unit Price (₦)</label>
+                    <input type="number" id="product-price" min="0" step="0.01" value="0.00" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-product">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-product">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Modal: Receipt Output -->
+    <div class="modal-overlay" id="modal-receipt">
+        <div class="modal-box glass-card" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3>Transaction Receipt</h3>
+                <button class="btn-close" id="btn-close-receipt"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <!-- Receipt Printable Content Area -->
+            <div class="receipt-paper" id="receipt-paper">
+                <div class="receipt-header">
+                    <h2 class="receipt-salon-name" id="receipt-salon-name">APOSTOLOS</h2>
+                    <span class="receipt-salon-sub" id="receipt-salon-sub">BARBING SALON & COLLEGE</span>
+                    <p class="receipt-address" id="receipt-salon-address">123 Salon St, City Center</p>
+                    <p class="receipt-contact" id="receipt-salon-contact">Phone: +234 123 4567 | Email: info@apostolos.com</p>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-meta">
+                    <p><strong>Date:</strong> <span id="receipt-date">2026-06-23 12:00</span></p>
+                    <p><strong>Receipt #:</strong> <span id="receipt-number">REC-123456789</span></p>
+                    <p><strong>Payment:</strong> <span id="receipt-payment">Cash</span></p>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th style="text-align: center;">Qty</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receipt-items">
+                        <!-- Filled dynamically -->
+                    </tbody>
+                </table>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-total-row">
+                    <span>TOTAL</span>
+                    <span id="receipt-grand-total">₦0.00</span>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-footer">
+                    <p>Thank you for your patronage!</p>
+                    <p>Powered by Apostolos Inventory Tracker</p>
+                </div>
+            </div>
+            
+            <div class="modal-footer" style="display: flex; gap: 0.75rem; width: 100%; margin-top: 1.5rem;">
+                <button type="button" class="btn btn-secondary" id="btn-done-receipt" style="flex: 1;">Close</button>
+                <button type="button" class="btn btn-primary" id="btn-print-receipt" style="flex: 1;">
+                    <i class="fa-solid fa-print" style="margin-right: 8px;"></i> Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Script -->
+    <script src="app.js?v=2.1" defer></script>
+</body>
+</html>

@@ -4,19 +4,19 @@
 // ==========================================================================
 
 // --- Firebase Project Credentials ---
-// Configured dynamically from the .env file if present.
+// Configured dynamically from config.js if present.
 // Leave these values blank here to protect your credentials in source control.
 let FIREBASE_CONFIG = {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: (window.ENV && window.ENV.FIREBASE_API_KEY) || "",
+    authDomain: (window.ENV && window.ENV.FIREBASE_AUTH_DOMAIN) || "",
+    projectId: (window.ENV && window.ENV.FIREBASE_PROJECT_ID) || "",
+    storageBucket: (window.ENV && window.ENV.FIREBASE_STORAGE_BUCKET) || "",
+    messagingSenderId: (window.ENV && window.ENV.FIREBASE_MESSAGING_SENDER_ID) || "",
+    appId: (window.ENV && window.ENV.FIREBASE_APP_ID) || ""
 };
 
 // --- App Security ---
-let APP_PASSWORD = "ApostolosCutz2026"; // Fallback default security password
+let APP_PASSWORD = (window.ENV && window.ENV.APP_PASSWORD) || "ApostolosCutz2026"; // Fallback default security password
 
 // --- Seed Data Definition ---
 const INITIAL_PRODUCTS = [
@@ -198,56 +198,8 @@ const chartColors = {
     overlay: '#1A0E06'
 };
 
-// --- Load Environment Variables ---
-async function loadEnv() {
-    try {
-        const response = await fetch('.env');
-        if (!response.ok) {
-            console.log('.env file not found or not accessible. Using default fallback settings.');
-            return {};
-        }
-        const text = await response.text();
-        const env = {};
-        
-        // Split by lines and parse
-        text.split(/\r?\n/).forEach(line => {
-            line = line.trim();
-            // Skip comments and empty lines
-            if (!line || line.startsWith('#')) return;
-            
-            const eqIndex = line.indexOf('=');
-            if (eqIndex > 0) {
-                const key = line.substring(0, eqIndex).trim();
-                let value = line.substring(eqIndex + 1).trim();
-                
-                // Remove wrapping quotes if present
-                if ((value.startsWith('"') && value.endsWith('"')) || 
-                    (value.startsWith("'") && value.endsWith("'"))) {
-                    value = value.substring(1, value.length - 1);
-                }
-                env[key] = value;
-            }
-        });
-        return env;
-    } catch (e) {
-        console.warn('Could not read .env file. Running in local fallback mode.', e);
-        return {};
-    }
-}
-
 // --- Initialize App ---
-document.addEventListener('DOMContentLoaded', async () => {
-    // Load environment variables dynamically from .env file
-    const env = await loadEnv();
-    
-    if (env.FIREBASE_API_KEY) FIREBASE_CONFIG.apiKey = env.FIREBASE_API_KEY;
-    if (env.FIREBASE_AUTH_DOMAIN) FIREBASE_CONFIG.authDomain = env.FIREBASE_AUTH_DOMAIN;
-    if (env.FIREBASE_PROJECT_ID) FIREBASE_CONFIG.projectId = env.FIREBASE_PROJECT_ID;
-    if (env.FIREBASE_STORAGE_BUCKET) FIREBASE_CONFIG.storageBucket = env.FIREBASE_STORAGE_BUCKET;
-    if (env.FIREBASE_MESSAGING_SENDER_ID) FIREBASE_CONFIG.messagingSenderId = env.FIREBASE_MESSAGING_SENDER_ID;
-    if (env.FIREBASE_APP_ID) FIREBASE_CONFIG.appId = env.FIREBASE_APP_ID;
-    
-    if (env.APP_PASSWORD) APP_PASSWORD = env.APP_PASSWORD;
+document.addEventListener('DOMContentLoaded', () => {
     // --- Security Lock Check ---
     const loginOverlay = document.getElementById('login-overlay');
     const formLogin = document.getElementById('form-login');

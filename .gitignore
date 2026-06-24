@@ -1,2 +1,3 @@
 # Ignore environment variable credentials
 .env
+config.js
